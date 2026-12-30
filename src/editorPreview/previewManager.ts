@@ -67,7 +67,11 @@ export class PreviewManager extends Disposable {
 
 		// Check if we should use the integrated browser instead
 		if (await SettingUtil.shouldUseIntegratedBrowser()) {
-			const url = `http://${connection.host}:${connection.httpPort}${path}?vscode-livepreview=true`;
+			// The integrated browser runs on the client. In a remote window the
+			// server's own host:port is not reachable there, and the server only
+			// accepts the forwarded authority (see the Host check in httpServer.ts).
+			const httpUri = await connection.resolveExternalHTTPUri();
+			const url = `${httpUri.scheme}://${httpUri.authority}${path}?vscode-livepreview=true`;
 			await vscode.commands.executeCommand(INTEGRATED_BROWSER_COMMAND, {
 				url,
 				openToSide: true,
